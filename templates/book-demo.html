@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #2d3355;
+      min-height: 100vh;
+    }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modal */
+    .modal {
+      width: 420px;
+      max-height: 90vh;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #6f7ee8, #7b5bc6);
+      color: #fff;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+    }
+
+    .modal-header p {
+      margin-top: 6px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .close {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      background: #fff;
+      color: #555;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .modal-body {
+      padding: 25px;
+      overflow-y: auto;
+      max-height: calc(90vh - 120px);
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #dcdfe6;
+      margin-bottom: 16px;
+      background: #f9fbff;
+    }
+
+    textarea {
+      resize: none;
+      height: 90px;
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #6f7ee8, #7b5bc6);
+      border: none;
+      padding: 14px;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      opacity: 0.95;
+    }
+
+    .flash-messages {
+      position: fixed;
+      top: 100px;
+      right: 20px;
+      z-index: 1002;
+    }
+
+    .flash {
+      padding: 10px 20px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      color: white;
+    }
+
+    .flash.success { background: green; }
+    .flash.error { background: red; }
+
+    @media (max-width: 480px) {
+      .modal {
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  <div class="modal">
+    <div class="close" onclick="closeModal()">✕</div>
+
+    <div class="modal-header">
+      <h2>Book a Demo</h2>
+      <p>Experience the power of our assessment platform</p>
+    </div>
+
+    <div class="modal-body">
+      <form method="post">
+        <label>Full Name *</label>
+        <input type="text" name="name" placeholder="Enter your full name" required />
+
+        <label>Email Address *</label>
+        <input type="email" name="email" placeholder="your.email@company.com" required />
+
+        <label>Phone Number *</label>
+        <input type="tel" name="phone" placeholder="+1 (555) 000-0000" required />
+
+        <label>Message (Optional)</label>
+        <textarea name="message" placeholder="Tell us about your requirements..."></textarea>
+
+        <button type="submit" class="btn">Request Demo</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function closeModal() {
+    document.getElementById('overlay').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>

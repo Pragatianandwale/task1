@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Portal Signup</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: #ffffff;
+      margin: 20px auto;
+      width: 90%;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar a {
+      text-decoration: none;
+      color: #4f6df5;
+      font-weight: 600;
+    }
+
+    /* Signup Card */
+    .signup-card {
+      background: #ffffff;
+      width: 90%;
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 35px 45px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .signup-card h2 {
+      margin-bottom: 5px;
+      font-size: 26px;
+      color: #222;
+    }
+
+    .signup-card p {
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #dcdfe6;
+      font-size: 15px;
+      background: #eef4ff;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #4f6df5;
+    }
+
+    .btn {
+      background: #4f6df5;
+      border: none;
+      color: #ffffff;
+      padding: 12px 26px;
+      font-size: 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .welcome {
+      margin-top: 20px;
+      color: #333;
+      font-size: 15px;
+    }
+
+    .flash-messages {
+      position: fixed;
+      top: 100px;
+      right: 20px;
+      z-index: 1001;
+    }
+
+    .flash {
+      padding: 10px 20px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      color: white;
+    }
+
+    .flash.success { background: green; }
+    .flash.error { background: red; }
+
+    @media (max-width: 600px) {
+      .signup-card {
+        padding: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <div class="topbar">
+    <a href="/">🏠 Home</a>
+    <a href="/login">Login</a>
+  </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- Signup Card -->
+  <div class="signup-card">
+    <h2>🎓 Exam Portal Signup</h2>
+    <p>Create your account to access assessments</p>
+
+    <form method="post">
+      <div class="form-group">
+        <label>👤 Username</label>
+        <input type="text" name="username" placeholder="Enter username" required />
+      </div>
+
+      <div class="form-group">
+        <label>🔒 Password</label>
+        <input type="password" name="password" placeholder="Enter password" required />
+      </div>
+
+      <button class="btn" type="submit">Sign Up</button>
+    </form>
+
+    <div class="welcome">🎓 <strong>Welcome!</strong> Join us to access your dashboard</div>
+  </div>
+
+</body>
+</html>

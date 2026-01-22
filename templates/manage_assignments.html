@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Assignments</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #ffffff;
+      margin: 20px auto;
+      width: 90%;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar a {
+      text-decoration: none;
+      color: #4f6df5;
+      font-weight: 600;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 90%;
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 35px 45px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      margin-bottom: 20px;
+      font-size: 26px;
+      color: #222;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #f4f7fb;
+      font-weight: 600;
+    }
+
+    .flash-messages {
+      position: fixed;
+      top: 100px;
+      right: 20px;
+      z-index: 1001;
+    }
+
+    .flash {
+      padding: 10px 20px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      color: white;
+    }
+
+    .flash.success { background: green; }
+    .flash.error { background: red; }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 25px;
+      }
+      table {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a href="/">🏠 Home</a>
+    <a href="/logout">Logout</a>
+  </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <h2>📋 Manage Assignments</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Test Title</th>
+          <th>Assigned to</th>
+          <th>Assigned At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for assignment in assignments %}
+        <tr>
+          <td>{{ assignment[0] }}</td>
+          <td>{{ assignment[1] }}</td>
+          <td>{{ assignment[2] }}</td>
+          <td>{{ assignment[3] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>
