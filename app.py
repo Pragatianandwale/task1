@@ -1,10 +1,14 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import mysql.connector
+from flask_socketio import SocketIO, emit
+import threading
+import time
 
 from mysql.connector import IntegrityError
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key_here'  # Change this to a random secret key
+socketio = SocketIO(app)
 
 def get_db_connection():
     conn = mysql.connector.connect(
@@ -14,6 +18,24 @@ def get_db_connection():
         database='codevocado_db'
     )
     return conn
+
+def get_dashboard_data():
+    conn = get_db_connection()
+    data = {}
+    if conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM users")
+        data['registered_users'] = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM tests")
+        data['total_tests'] = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM tests WHERE status = 'running'")
+        data['running_tests'] = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM tests WHERE status = 'completed'")
+        data['pending_results'] = cursor.fetchone()[0]  # Assuming completed means results pending
+        cursor.execute("SELECT id, title, start_time, time_limit, status FROM tests ORDER BY created_at DESC")
+        data['assessments'] = cursor.fetchall()
+        conn.close()
+    return data
 
 @app.route('/')
 def home():
@@ -55,7 +77,7 @@ def login():
             if user:
                 session['username'] = username
                 flash('Login successful!', 'success')
-                return redirect(url_for('home'))
+                return redirect(url_for('dashboard'))
             else:
                 flash('Invalid credentials', 'error')
         else:
@@ -148,10 +170,29 @@ def manage_assignments():
         connection.close()
     return render_template('manage_assignments.html', assignments=assignments)
 
+@app.route('/dashboard')
+def dashboard():
+    data = get_dashboard_data()
+    return render_template('dashboard.html', data=data)
+
 @app.route('/logout')
 def logout():
     session.pop('username', None)
     return redirect(url_for('home'))
 
+def background_thread():
+    while True:
+        socketio.sleep(5)  # Update every 5 seconds
+        data = get_dashboard_data()
+        socketio.emit('update_dashboard', data, namespace='/dashboard')
+
+@socketio.on('connect', namespace='/dashboard')
+def handle_connect():
+    print('Client connected to dashboard')
+    emit('update_dashboard', get_dashboard_data())
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    thread = threading.Thread(target=background_thread)
+    thread.daemon = True
+    thread.start()
+    socketio.run(app, debug=True)
