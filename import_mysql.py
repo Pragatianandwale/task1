@@ -3,6 +3,17 @@ from mysql.connector import Error
 
 def import_sql_file(sql_file):
     try:
+        # Create database if not exists
+        temp_conn = mysql.connector.connect(
+            host='localhost',
+            user='root',
+            password='root'
+        )
+        temp_cursor = temp_conn.cursor()
+        temp_cursor.execute("CREATE DATABASE IF NOT EXISTS codevocado_db")
+        temp_conn.commit()
+        temp_cursor.close()
+        temp_conn.close()
         connection = mysql.connector.connect(
             host='localhost',
             user='root',

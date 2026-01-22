@@ -1,14 +1,18 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-import sqlite3
+import mysql.connector
+
+from mysql.connector import IntegrityError
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key_here'  # Change this to a random secret key
 
-DATABASE = 'codevocado.db'
-
 def get_db_connection():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
+    conn = mysql.connector.connect(
+        host='localhost',
+        user='root',
+        password='root',
+        database='codevocado_db'
+    )
     return conn
 
 @app.route('/')
@@ -24,13 +28,13 @@ def signup():
         if connection:
             cursor = connection.cursor()
             try:
-                cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, password))
+                cursor.execute("INSERT INTO users (username, password) VALUES (%s, %s)", (username, password))
                 connection.commit()
                 connection.close()
                 session['username'] = username
                 flash('Signup successful! You are now logged in.', 'success')
                 return redirect(url_for('home'))
-            except sqlite3.IntegrityError:
+            except IntegrityError:
                 flash('Username already exists. Please choose another.', 'error')
                 connection.close()
         else:
@@ -45,7 +49,7 @@ def login():
         connection = get_db_connection()
         if connection:
             cursor = connection.cursor()
-            cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
+            cursor.execute("SELECT * FROM users WHERE username = %s AND password = %s", (username, password))
             user = cursor.fetchone()
             connection.close()
             if user:
@@ -68,8 +72,8 @@ def book_demo():
         connection = get_db_connection()
         if connection:
             cursor = connection.cursor()
-            cursor.execute("INSERT INTO demo_bookings (name, email, phone, message) VALUES (?, ?, ?, ?)",
-                           (name, email, phone, message))
+            cursor.execute("INSERT INTO demo_bookings (name, email, phone, message) VALUES (%s, %s, %s, %s)", (name, email, phone, message))
+        
             connection.commit()
             connection.close()
             flash('Demo request submitted successfully!', 'success')
@@ -112,11 +116,11 @@ def create_test():
         connection = get_db_connection()
         if connection:
             cursor = connection.cursor()
-            cursor.execute("SELECT id FROM users WHERE username = ?", (user_id,))
+            cursor.execute("SELECT id FROM users WHERE username = %s", (user_id,))
             user = cursor.fetchone()
             if user:
-                cursor.execute("INSERT INTO tests (title, description, created_by) VALUES (?, ?, ?)",
-                               (title, description, user[0]))
+                cursor.execute("INSERT INTO tests (title, description, created_by) VALUES (%s, %s, %s)", (title, description, user[0]))
+        
                 connection.commit()
                 connection.close()
                 flash('Test created successfully!', 'success')
